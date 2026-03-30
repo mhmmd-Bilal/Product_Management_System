@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from "react";
 import AddCategoryModal from "../../components/AddCategoryModal";
 import AddSubCategoryModal from "../../components/AddSubCategoryModal";
-import { useGetCategoriesQuery } from "../../redux/categoryApiSlice";
 import AddProductModal from "../../components/AddProductModal";
+import { useGetCategoriesQuery } from "../../redux/categoryApiSlice";
 import { useGetProductsQuery } from "../../redux/productApiSlice";
-import { useNavigate } from "react-router-dom";
-import { Heart, ShoppingCart, ChevronRight, ChevronDown } from "lucide-react";
 import {
-  useToggleWishlistMutation,
   useGetWishlistQuery,
+  useToggleWishlistMutation,
 } from "../../redux/wishlistApiSlice";
+import { useLogoutMutation } from "../../redux/authApiSlice";
+import { logout } from "../../redux/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Heart, ShoppingCart, ChevronRight, ChevronDown } from "lucide-react";
 
 function StarRating({ filled = 0 }) {
   return (
@@ -30,6 +34,7 @@ function StarRating({ filled = 0 }) {
 }
 
 export default function Dashboard() {
+  const { userInfo } = useSelector((state) => state.auth);
   const [openCategory, setOpenCategory] = useState(null);
   const [activePage, setActivePage] = useState(1);
   const [searchValue, setSearchValue] = useState("");
@@ -38,27 +43,24 @@ export default function Dashboard() {
   const [showAddSubCategory, setShowAddSubCategory] = useState(false);
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [showWishlistSidebar, setShowWishlistSidebar] = useState(false);
-
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedSubCategory, setSelectedSubCategory] = useState("");
 
   const navigate = useNavigate();
-
+  const dispatch = useDispatch();
+  const [logoutUser] = useLogoutMutation();
   const { data: wishlistData } = useGetWishlistQuery();
   const [toggleWishlist] = useToggleWishlistMutation();
-
   const wishlistIds = wishlistData?.data?.map((item) => item.product._id) || [];
 
   const { data } = useGetCategoriesQuery();
   const categories = data?.data || [];
 
-  // search
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchValue);
       setActivePage(1);
     }, 500);
-
     return () => clearTimeout(timer);
   }, [searchValue]);
 
@@ -80,6 +82,21 @@ export default function Dashboard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [activePage]);
 
+  useEffect(() => {
+    if (!userInfo) navigate("/");
+  }, []);
+
+  const logoutHandler = async () => {
+    try {
+      await logoutUser().unwrap();
+      await dispatch(logout());
+      toast.success("Logout Success");
+      navigate("/");
+    } catch (error) {
+      toast.error(error?.data?.message || error?.message);
+    }
+  };
+
   return (
     <div
       className="min-h-screen bg-white"
@@ -95,12 +112,10 @@ export default function Dashboard() {
         <AddProductModal onClose={() => setShowAddProduct(false)} />
       )}
 
-      {/* HEADER */}
       <header
         className="flex items-center justify-between px-8 py-3.5"
         style={{ backgroundColor: "#003F62" }}
       >
-        {/* Search */}
         <div
           className="flex items-center bg-white rounded-full overflow-hidden shadow-sm"
           style={{ width: 380 }}
@@ -123,9 +138,7 @@ export default function Dashboard() {
           </button>
         </div>
 
-        {/* Right */}
         <div className="flex items-center gap-6 text-white">
-          {/* Heart */}
           <div
             className="relative cursor-pointer"
             onClick={() => setShowWishlistSidebar(true)}
@@ -139,9 +152,11 @@ export default function Dashboard() {
             </span>
           </div>
 
-          <span className="text-sm cursor-pointer">Sign in</span>
+          <span className="text-sm cursor-pointer">{userInfo?.name}</span>
+          <button onClick={logoutHandler} className="text-sm cursor-pointer">
+            logout
+          </button>
 
-          {/* Cart */}
           <div className="flex items-center gap-1.5 cursor-pointer">
             <div className="relative">
               <ShoppingCart />
@@ -157,9 +172,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* BODY */}
       <div className="flex">
-        {/* SIDEBAR */}
         <aside className="w-55 bg-white px-5 py-6">
           <div className="flex items-center gap-1 text-gray-500 mb-5 text-sm">
             <span>Home</span>
@@ -179,7 +192,6 @@ export default function Dashboard() {
             >
               All categories
             </li>
-
             {categories.map((cat) => (
               <li key={cat._id} className="mb-2">
                 <button
@@ -191,7 +203,6 @@ export default function Dashboard() {
                   <span>{cat.name}</span>
                   <ChevronDown />
                 </button>
-
                 {openCategory === cat._id && (
                   <div className="pl-2 flex flex-col gap-1">
                     {cat.subCategories?.map((sub) => (
@@ -215,9 +226,7 @@ export default function Dashboard() {
           </ul>
         </aside>
 
-        {/* MAIN */}
         <main className="flex-1 px-8 py-6">
-          {/* Action buttons */}
           <div className="flex justify-end gap-3 mb-5">
             {["Add category", "Add sub category", "Add product"].map(
               (btn, i) => (
@@ -237,66 +246,57 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Product grid */}
           <div className="grid grid-cols-3 gap-4">
-            {products.map((item, i) => {
-              return (
-                <div
-                  key={i}
-                  className="bg-white rounded-br-lg p-5 relative shadow-sm border border-gray-200 cursor-pointer"
+            {products.map((item, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-br-lg p-5 relative shadow-sm border border-gray-200 cursor-pointer"
+              >
+                <button
+                  onClick={() => toggleWishlist(item._id)}
+                  className="absolute top-2.5 right-2.5 w-10 h-10 rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center hover:border-gray-300 transition-colors cursor-pointer"
                 >
-                  {/* Heart */}
-                  <button
-                    onClick={() => toggleWishlist(item._id)}
-                    className="absolute top-2.5 right-2.5 w-10 h-10 rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center hover:border-gray-300 transition-colors"
-                  >
-                    <Heart
-                      size={15}
-                      color={
-                        wishlistIds.includes(item._id) ? "#EF4444" : "#9CA3AF"
-                      }
-                      fill={wishlistIds.includes(item._id) ? "#EF4444" : "none"}
-                    />
-                  </button>
+                  <Heart
+                    size={15}
+                    color={
+                      wishlistIds.includes(item._id) ? "#EF4444" : "#9CA3AF"
+                    }
+                    fill={wishlistIds.includes(item._id) ? "#EF4444" : "none"}
+                  />
+                </button>
 
-                  {/* Image */}
-                  <div
-                    className="flex justify-center items-center h-32"
-                    onClick={() => navigate(`/product/${item._id}`)}
-                  >
-                    <img
-                      src={item.images?.[0]}
-                      alt={item.title}
-                      className="h-32 object-contain rounded"
-                    />
-                  </div>
-
-                  {/* Name */}
-                  <h3
-                    className="font-semibold text-blue-700 mt-3 mb-1"
-                    style={{ fontSize: 13 }}
-                    onClick={() => navigate(`/product/${item._id}`)}
-                  >
-                    {item.title}
-                  </h3>
-
-                  {/* Price */}
-                  <p
-                    className="text-gray-700 mb-2"
-                    style={{ fontSize: 13 }}
-                    onClick={() => navigate(`/product/${item._id}`)}
-                  >
-                    ₹ {item.variants?.[0]?.price || 0}
-                  </p>
-
-                  {/* Stars */}
-                  <StarRating filled={0} />
+                <div
+                  className="flex justify-center items-center h-32"
+                  onClick={() => navigate(`/product/${item._id}`)}
+                >
+                  <img
+                    src={item.images?.[0]}
+                    alt={item.title}
+                    className="h-32 object-contain rounded"
+                  />
                 </div>
-              );
-            })}
+
+                <h3
+                  className="font-semibold text-blue-700 mt-3 mb-1"
+                  style={{ fontSize: 13 }}
+                  onClick={() => navigate(`/product/${item._id}`)}
+                >
+                  {item.title}
+                </h3>
+
+                <p
+                  className="text-gray-700 mb-2"
+                  style={{ fontSize: 13 }}
+                  onClick={() => navigate(`/product/${item._id}`)}
+                >
+                  ₹ {item.variants?.[0]?.price || 0}
+                </p>
+
+                <StarRating filled={0} />
+              </div>
+            ))}
           </div>
 
-          {/* Pagination */}
           <div
             className="flex justify-between items-center mt-7 text-gray-500"
             style={{ fontSize: 13 }}
@@ -305,30 +305,22 @@ export default function Dashboard() {
               {(activePage - 1) * limit + 1} -{" "}
               {Math.min(activePage * limit, total)} of {total} items
             </span>
-
             <div className="flex items-center gap-1.5">
               {pages.map((p, i) => (
                 <button
                   key={i}
                   onClick={() => typeof p === "number" && setActivePage(p)}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                    p === activePage
-                      ? "bg-amber-400 text-white font-bold"
-                      : "text-gray-700 hover:bg-gray-300"
-                  } ${typeof p !== "number" ? "cursor-default" : "cursor-pointer"}`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${p === activePage ? "bg-amber-400 text-white font-bold" : "text-gray-700 hover:bg-gray-300"} ${typeof p !== "number" ? "cursor-default" : "cursor-pointer"}`}
                   style={{ fontSize: 13 }}
                 >
                   {p}
                 </button>
               ))}
             </div>
-
-            <div className="flex items-center gap-1.5 text-gray-500"></div>
           </div>
         </main>
       </div>
 
-      {/* OVERLAY */}
       {showWishlistSidebar && (
         <div
           className="fixed inset-0 bg-black/30 z-40"
@@ -336,13 +328,9 @@ export default function Dashboard() {
         />
       )}
 
-      {/* WISHLIST SIDEBAR */}
       <div
-        className={`fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform transition-transform duration-300 z-50 flex flex-col ${
-          showWishlistSidebar ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform transition-transform duration-300 z-50 flex flex-col ${showWishlistSidebar ? "translate-x-0" : "translate-x-full"}`}
       >
-        {/* Sidebar Header */}
         <div
           className="flex items-center justify-between px-4 py-3.5"
           style={{ backgroundColor: "#003F62" }}
@@ -373,7 +361,6 @@ export default function Dashboard() {
           </button>
         </div>
 
-        {/* Sidebar Items */}
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
           {wishlistData?.data?.length > 0 ? (
             wishlistData.data.map((item) => (
@@ -381,7 +368,6 @@ export default function Dashboard() {
                 key={item.product._id}
                 className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl p-3 shadow-sm"
               >
-                {/* Product Image */}
                 <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
                   <img
                     src={item.product.images[0]}
@@ -390,7 +376,6 @@ export default function Dashboard() {
                   />
                 </div>
 
-                {/* Product Info */}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-800 truncate">
                     {item.product.title}
@@ -398,7 +383,6 @@ export default function Dashboard() {
                   <p className="text-sm font-semibold text-gray-700 mt-0.5">
                     ${item.product.variants[0]?.price}
                   </p>
-                  {/* Star Rating */}
                   <div className="flex items-center gap-0.5 mt-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <svg
@@ -417,9 +401,8 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Remove Button */}
                 <button
-                  className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500 transition-colors shrink-0"
+                  className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500 transition-colors shrink-0 cursor-pointer"
                   onClick={() => toggleWishlist(item.product._id)}
                 >
                   <svg

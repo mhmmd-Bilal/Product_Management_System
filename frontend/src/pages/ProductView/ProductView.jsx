@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useGetSingleProductQuery } from "../../redux/productApiSlice";
 import {
   useToggleWishlistMutation,
   useGetWishlistQuery,
 } from "../../redux/wishlistApiSlice";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useLogoutMutation } from "../../redux/authApiSlice";
+import { toast } from "react-toastify";
+import { logout } from "../../redux/authSlice";
 
 function ProductView() {
   const { id } = useParams();
@@ -14,6 +17,11 @@ function ProductView() {
 
   const { userInfo } = useSelector((state) => state.auth);
   const [showWishlistSidebar, setShowWishlistSidebar] = useState(false);
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [logoutUser] = useLogoutMutation();
 
   const { data: wishlistData } = useGetWishlistQuery();
   const [toggleWishlist] = useToggleWishlistMutation();
@@ -31,6 +39,23 @@ function ProductView() {
       setMainImage(product.images?.[0]);
     }
   }, [product]);
+
+  const logoutHandler = async () => {
+    try {
+      await logoutUser().unwrap();
+      await dispatch(logout());
+      toast.success("Logout Success");
+      navigate("/");
+    } catch (error) {
+      toast.error(error?.data?.message || error?.message);
+    }
+  };
+
+  useEffect(() => {
+    if (!userInfo) {
+      navigate("/");
+    }
+  }, []);
 
   if (isLoading) return <p className="p-10">Loading...</p>;
   if (!product) return <p>No product found</p>;
@@ -73,7 +98,11 @@ function ProductView() {
             </span>
           </div>
 
-          <span className="text-sm cursor-pointer">Sign in</span>
+          <span className="text-sm cursor-pointer">{userInfo?.name}</span>
+
+          <button onClick={logoutHandler} className="text-sm cursor-pointer">
+            logout
+          </button>
 
           {/* Cart */}
           <div className="flex items-center gap-1.5 cursor-pointer">
@@ -331,7 +360,7 @@ function ProductView() {
 
                 {/* Remove Button */}
                 <button
-                  className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500 transition-colors shrink-0"
+                  className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500 transition-colors shrink-0 cursor-pointer"
                   onClick={() => toggleWishlist(item.product._id)}
                 >
                   <svg

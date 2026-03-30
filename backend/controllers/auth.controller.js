@@ -91,3 +91,12 @@ export const loginUser = expressAsyncHandler(async (req, res) => {
     },
   });
 });
+
+export const logoutUser = expressAsyncHandler(async (req, res) => {
+  res.cookie("jwt", "", {
+    httpOnly: true,
+    expiresIn: new Date(0),
+  });
+
+  res.status(200).json({ message: "logout success" });
+});
