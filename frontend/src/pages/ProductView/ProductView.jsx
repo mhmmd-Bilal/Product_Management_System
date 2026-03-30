@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useGetSingleProductQuery } from "../../redux/productApiSlice";
 import {
   useToggleWishlistMutation,
   useGetWishlistQuery,
 } from "../../redux/wishlistApiSlice";
+import { useSelector } from "react-redux";
 
 function ProductView() {
   const { id } = useParams();
   const { data, isLoading } = useGetSingleProductQuery(id);
+
+  const { userInfo } = useSelector((state) => state.auth);
 
   const { data: wishlistData } = useGetWishlistQuery();
   const [toggleWishlist] = useToggleWishlistMutation();
@@ -26,7 +29,7 @@ function ProductView() {
       setSelectedVariant(product.variants?.[0]);
       setMainImage(product.images?.[0]);
     }
-  }, [product]); 
+  }, [product]);
 
   if (isLoading) return <p className="p-10">Loading...</p>;
   if (!product) return <p>No product found</p>;
@@ -86,34 +89,53 @@ function ProductView() {
 
       {/* CONTENT */}
       <div className="px-12 py-8">
-        {/* Breadcrumb */}
-        <p className="text-sm text-gray-500 mb-6">
-          Home &gt; Product details &gt;
+        <p className="text-sm text-gray-500 mb-6 flex items-center gap-2">
+          <Link to="/" className="hover:text-blue-600 cursor-pointer">
+            Home
+          </Link>
+
+          <span>&gt;</span>
+
+          <span className="text-gray-700 font-medium">
+            {product?.title || "Product details"}
+          </span>
+          <span>&gt;</span>
         </p>
 
         <div className="flex gap-12">
           {/* LEFT */}
           <div>
             {/* Main Image */}
-            <div className="w-[600px] h-[340px] bg-white border border-gray-200 rounded-xl flex items-center justify-center">
+            <div className="w-150 h-85 bg-white border border-gray-200 rounded-xl flex items-center justify-center">
               <img
                 src={mainImage}
                 alt=""
-                className="h-[200px] object-contain"
+                className="h-50 object-contain"
               />
             </div>
 
             {/* Thumbnails */}
-            <div className="flex gap-5 mt-5">
+            <div className="w-full flex flex-wrap gap-3 mt-5">
               {product.images?.map((img, i) => (
                 <div
                   key={i}
                   onClick={() => setMainImage(img)}
-                  className={`w-[200px] h-[100px] bg-white border rounded-xl flex items-center justify-center cursor-pointer ${
-                    mainImage === img ? "border-gray-400" : "border-gray-200"
-                  }`}
+                  className="w-[48%] h-25"
                 >
-                  <img src={img} alt="" className="h-[70px]" />
+                  <div
+                    className={`w-full h-full bg-white border rounded-xl flex items-center justify-center cursor-pointer transition-all
+        ${
+          mainImage === img
+            ? "border-gray-500 ring-2 ring-gray-300"
+            : "border-gray-200"
+        }`}
+                  >
+                    <img
+                      src={img}
+                      alt="product"
+                      className="h-17.5 object-contain"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -196,9 +218,11 @@ function ProductView() {
 
             {/* BUTTONS */}
             <div className="flex items-center gap-5">
-              <button className="bg-amber-400 hover:bg-amber-500 text-white px-8 py-3 rounded-full font-semibold">
-                Edit product
-              </button>
+              {userInfo?._id === product?.createdBy && (
+                <button className="bg-amber-400 hover:bg-amber-500 text-white px-8 py-3 rounded-full font-semibold">
+                  Edit product
+                </button>
+              )}
 
               <button className="bg-amber-400 hover:bg-amber-500 text-white px-8 py-3 rounded-full font-semibold">
                 Buy it now

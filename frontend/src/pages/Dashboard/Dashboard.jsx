@@ -158,7 +158,7 @@ export default function Dashboard() {
       {/* BODY */}
       <div className="flex">
         {/* SIDEBAR */}
-        <aside className="w-[220px] bg-white px-5 py-6">
+        <aside className="w-55 bg-white px-5 py-6">
           <div className="flex items-center gap-1 text-gray-500 mb-5 text-sm">
             <span>Home</span>
             <ChevronRight />

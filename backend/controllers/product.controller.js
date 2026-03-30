@@ -23,7 +23,7 @@ export const createProduct = expressAsyncHandler(async (req, res) => {
     subCategory,
     variants,
     images: req.files?.map((file) => file.path) || [],
-    createdBy: req.user.id,
+    createdBy: req.user._id,
   });
 
   res.status(201).json({

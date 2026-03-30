@@ -5,20 +5,20 @@ const variantSchema = new mongoose.Schema(
     attributes: {
       type: Map,
       of: String,
-      required: true
+      required: true,
     },
     price: {
       type: Number,
       required: [true, "Price is required"],
-      min: 0
+      min: 0,
     },
     quantity: {
       type: Number,
       required: [true, "Quantity is required"],
-      min: 0
-    }
+      min: 0,
+    },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const productSchema = new mongoose.Schema(
@@ -26,7 +26,7 @@ const productSchema = new mongoose.Schema(
     title: {
       type: String,
       required: [true, "Product title is required"],
-      trim: true
+      trim: true,
     },
 
     description: String,
@@ -34,28 +34,33 @@ const productSchema = new mongoose.Schema(
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
-      required: true
+      required: true,
     },
 
     subCategory: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SubCategory",
-      required: true
+      required: true,
     },
 
     variants: {
       type: [variantSchema],
       validate: {
         validator: (val) => val.length > 0,
-        message: "At least one variant is required"
-      }
+        message: "At least one variant is required",
+      },
     },
 
-    images: [String]
+    images: [String],
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
   {
-    timestamps: true
-  }
+    timestamps: true,
+  },
 );
 
 const ProductModel = mongoose.model("Product", productSchema);
