@@ -22,7 +22,10 @@ const port = process.env.PORT || 4000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(cors());
+app.use(cors({
+  origin: 'https://product-management-system-v3e0.onrender.com',
+  credentials: true, 
+}));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
