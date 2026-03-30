@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLogoutMutation } from "../../redux/authApiSlice";
 import { toast } from "react-toastify";
 import { logout } from "../../redux/authSlice";
+import Loader from "../../components/Loader";
 
 function ProductView() {
   const { id } = useParams();
@@ -57,7 +58,7 @@ function ProductView() {
     }
   }, []);
 
-  if (isLoading) return <p className="p-10">Loading...</p>;
+  if (isLoading) return <Loader/>
   if (!product) return <p>No product found</p>;
 
   return (

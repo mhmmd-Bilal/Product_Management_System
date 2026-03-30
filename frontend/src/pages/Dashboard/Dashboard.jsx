@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Heart, ShoppingCart, ChevronRight, ChevronDown } from "lucide-react";
+import Loader from "../../components/Loader";
 
 function StarRating({ filled = 0 }) {
   return (
@@ -64,7 +65,7 @@ export default function Dashboard() {
     return () => clearTimeout(timer);
   }, [searchValue]);
 
-  const { data: productData } = useGetProductsQuery({
+  const { data: productData,isLoading } = useGetProductsQuery({
     search: debouncedSearch,
     category: selectedCategory,
     subCategory: selectedSubCategory,
@@ -96,6 +97,9 @@ export default function Dashboard() {
       toast.error(error?.data?.message || error?.message);
     }
   };
+
+    if (isLoading) return <Loader/>
+  
 
   return (
     <div
