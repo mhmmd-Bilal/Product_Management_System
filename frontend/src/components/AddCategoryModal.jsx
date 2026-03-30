@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { useCreateCategoryMutation } from "../redux/categoryApiSlice";
+import {
+  useCreateCategoryMutation,
+  useGetCategoriesQuery,
+} from "../redux/categoryApiSlice";
 import { toast } from "react-toastify";
 
 function AddCategoryModal({ onClose }) {
   const [categoryName, setCategoryName] = useState("");
 
   const [createCategory, { isLoading }] = useCreateCategoryMutation();
+  const { data, refetch } = useGetCategoriesQuery();
 
   const handleAddCategory = async () => {
     if (!categoryName.trim()) {
@@ -16,8 +20,9 @@ function AddCategoryModal({ onClose }) {
       const res = await createCategory({ name: categoryName }).unwrap();
       toast.success(res.message || "Category added successfully");
 
-      setCategoryName(""); // clear input
-      onClose(); // close modal
+      setCategoryName("");
+      refetch();
+      onClose();
     } catch (error) {
       toast.error(error?.data?.message || "Failed to add category");
     }
@@ -33,7 +38,6 @@ function AddCategoryModal({ onClose }) {
 
       {/* Modal box */}
       <div className="relative bg-white rounded-2xl shadow-2xl w-90 px-8 py-8 flex flex-col items-center gap-6 z-10">
-        
         {/* Title */}
         <h2 className="text-xl font-semibold text-gray-800 tracking-wide">
           Add Category

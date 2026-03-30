@@ -24,7 +24,7 @@ export const createCategory = expressAsyncHandler(async (req, res) => {
   // Create
   const category = await CategoryModel.create({
     name,
-    createdBy: req.user._id, // 🔥 fixed (more reliable)
+    createdBy: req.user._id,
   });
 
   res.status(201).json({

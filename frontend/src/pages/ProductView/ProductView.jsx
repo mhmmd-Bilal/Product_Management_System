@@ -13,6 +13,7 @@ function ProductView() {
   const { data, isLoading } = useGetSingleProductQuery(id);
 
   const { userInfo } = useSelector((state) => state.auth);
+  const [showWishlistSidebar, setShowWishlistSidebar] = useState(false);
 
   const { data: wishlistData } = useGetWishlistQuery();
   const [toggleWishlist] = useToggleWishlistMutation();
@@ -39,7 +40,7 @@ function ProductView() {
       {/* HEADER */}
       <header
         className="flex items-center justify-between px-8 py-3.5"
-        style={{ backgroundColor: "#0B4A5A" }}
+        style={{ backgroundColor: "#003F62" }}
       >
         {/* Search */}
         <div
@@ -59,7 +60,10 @@ function ProductView() {
         {/* Right */}
         <div className="flex items-center gap-6 text-white">
           {/* Heart */}
-          <div className="relative cursor-pointer">
+          <div
+            className="relative cursor-pointer"
+            onClick={() => setShowWishlistSidebar(true)}
+          >
             <Heart size={20} color="white" />
             <span
               className="absolute -top-1.5 -right-1.5 bg-amber-400 text-white rounded-full flex items-center justify-center font-bold"
@@ -93,9 +97,7 @@ function ProductView() {
           <Link to="/" className="hover:text-blue-600 cursor-pointer">
             Home
           </Link>
-
           <span>&gt;</span>
-
           <span className="text-gray-700 font-medium">
             {product?.title || "Product details"}
           </span>
@@ -107,11 +109,7 @@ function ProductView() {
           <div>
             {/* Main Image */}
             <div className="w-150 h-85 bg-white border border-gray-200 rounded-xl flex items-center justify-center">
-              <img
-                src={mainImage}
-                alt=""
-                className="h-50 object-contain"
-              />
+              <img src={mainImage} alt="" className="h-50 object-contain" />
             </div>
 
             {/* Thumbnails */}
@@ -124,11 +122,11 @@ function ProductView() {
                 >
                   <div
                     className={`w-full h-full bg-white border rounded-xl flex items-center justify-center cursor-pointer transition-all
-        ${
-          mainImage === img
-            ? "border-gray-500 ring-2 ring-gray-300"
-            : "border-gray-200"
-        }`}
+                      ${
+                        mainImage === img
+                          ? "border-gray-500 ring-2 ring-gray-300"
+                          : "border-gray-200"
+                      }`}
                   >
                     <img
                       src={img}
@@ -239,6 +237,125 @@ function ProductView() {
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* OVERLAY */}
+      {showWishlistSidebar && (
+        <div
+          className="fixed inset-0 bg-black/30 z-40"
+          onClick={() => setShowWishlistSidebar(false)}
+        />
+      )}
+
+      {/* WISHLIST SIDEBAR */}
+      <div
+        className={`fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform transition-transform duration-300 z-50 flex flex-col ${
+          showWishlistSidebar ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        {/* Sidebar Header */}
+        <div
+          className="flex items-center justify-between px-4 py-3.5"
+          style={{ backgroundColor: "#003F62" }}
+        >
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center">
+              <Heart size={14} color="white" fill="white" />
+            </div>
+            <span className="text-white font-semibold text-base">Items</span>
+          </div>
+          <button
+            onClick={() => setShowWishlistSidebar(false)}
+            className="text-white hover:text-gray-200"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Sidebar Items */}
+        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+          {wishlistData?.data?.length > 0 ? (
+            wishlistData.data.map((item) => (
+              <div
+                key={item.product._id}
+                className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl p-3 shadow-sm"
+              >
+                {/* Product Image */}
+                <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
+                  <img
+                    src={item.product.images[0]}
+                    alt={item.product.title}
+                    className="w-14 h-14 object-contain"
+                  />
+                </div>
+
+                {/* Product Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-800 truncate">
+                    {item.product.title}
+                  </p>
+                  <p className="text-sm font-semibold text-gray-700 mt-0.5">
+                    ${item.product.variants[0]?.price}
+                  </p>
+                  {/* Star Rating */}
+                  <div className="flex items-center gap-0.5 mt-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg
+                        key={star}
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="#D1D5DB"
+                        stroke="#D1D5DB"
+                        strokeWidth="1"
+                      >
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Remove Button */}
+                <button
+                  className="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500 transition-colors shrink-0"
+                  onClick={() => toggleWishlist(item.product._id)}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
+              <Heart size={40} strokeWidth={1.5} />
+              <p className="text-sm">No items in wishlist</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -21,7 +21,6 @@ export const authApiSlice = apiSlice.injectEndpoints({
       }),
     }),
 
-    // Optional: Logout
     logout: builder.mutation({
       query: () => ({
         url: "/api/auth/logout",

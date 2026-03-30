@@ -6,7 +6,7 @@ export const notFound = (req, res, next) => {
 
 
 export const errorHandler = (err, req, res, next) => {
-  console.error(err); // log for debugging
+
 
   let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
   let message = err.message || "Internal Server Error";
@@ -17,7 +17,7 @@ export const errorHandler = (err, req, res, next) => {
     statusCode = 404;
   }
 
-  // Duplicate key error (e.g., unique email/category)
+  // Duplicate key error 
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue)[0];
     message = `${field} already exists`;
@@ -35,7 +35,6 @@ export const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json({
     success: false,
     message,
-    // show stack only in development
     stack: process.env.NODE_ENV === "development" ? err.stack : undefined
   });
 };

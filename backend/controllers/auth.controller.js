@@ -32,7 +32,6 @@ export const registerUser = expressAsyncHandler(async (req, res) => {
     password: hashedPassword,
   });
 
-  // Response
   res.status(201).json({
     success: true,
     message: "User registered successfully",
@@ -75,7 +74,6 @@ export const loginUser = expressAsyncHandler(async (req, res) => {
     expiresIn: "30d",
   });
 
-  // Set cookie (optional)
   res.cookie("jwt", token, {
     httpOnly: true,
     secure: true,
@@ -83,7 +81,6 @@ export const loginUser = expressAsyncHandler(async (req, res) => {
     maxAge: 30 * 24 * 60 * 60 * 1000,
   });
 
-  // Response
   res.status(200).json({
     success: true,
     message: "Login successful",

@@ -70,7 +70,6 @@ export const getProducts = expressAsyncHandler(async (req, res) => {
     },
     { $unwind: "$category" },
 
-    // join subcategory
     {
       $lookup: {
         from: "subcategories",
@@ -115,52 +114,5 @@ export const getSingleProduct = expressAsyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: product,
-  });
-});
-
-export const updateProduct = expressAsyncHandler(async (req, res) => {
-  const { id } = req.params;
-
-  const updatedData = {
-    ...req.body,
-  };
-
-  if (req.files) {
-    updatedData.images = req.files.map((file) => file.path);
-  }
-
-  const product = await ProductModel.findByIdAndUpdate(id, updatedData, {
-    new: true,
-  });
-
-  if (!product) {
-    return res.status(404).json({
-      success: false,
-      message: "Product not found",
-    });
-  }
-
-  res.status(200).json({
-    success: true,
-    message: "Product updated successfully",
-    data: product,
-  });
-});
-
-export const deleteProduct = expressAsyncHandler(async (req, res) => {
-  const { id } = req.params;
-
-  const product = await ProductModel.findByIdAndDelete(id);
-
-  if (!product) {
-    return res.status(404).json({
-      success: false,
-      message: "Product not found",
-    });
-  }
-
-  res.status(200).json({
-    success: true,
-    message: "Product deleted successfully",
   });
 });

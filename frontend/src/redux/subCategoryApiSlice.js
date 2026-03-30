@@ -2,13 +2,13 @@ import { apiSlice } from "./apiSlice";
 
 const subCategoryApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    // 👉 Get subcategories by categoryId
+    // Get subcategories by categoryId
     getSubCategories: builder.query({
       query: (categoryId) => `/api/subcategories/${categoryId}`,
       providesTags: ["SubCategory"],
     }),
 
-    // 👉 Create subcategory (Protected)
+    // Create subcategory 
     createSubCategory: builder.mutation({
       query: (data) => ({
         url: "/api/subcategories/",

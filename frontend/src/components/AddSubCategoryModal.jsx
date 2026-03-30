@@ -11,12 +11,9 @@ function AddSubCategoryModal({ onClose }) {
   const [subCategoryName, setSubCategoryName] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const { data } = useGetCategoriesQuery();
+  const { data,refetch } = useGetCategoriesQuery();
   const [addSubCategory] = useCreateSubCategoryMutation();
 
-  console.log(data);
-
-  // ✅ Extract categories safely
   const categories = data?.data || [];
 
   const addSubCategoryHandler = async () => {
@@ -26,6 +23,7 @@ function AddSubCategoryModal({ onClose }) {
         category: selectedCategory?.id,
       }).unwrap();
       toast.success("Sub Category Added");
+      refetch()
       onClose();
     } catch (error) {
       toast.error(error?.data?.message || error?.message);

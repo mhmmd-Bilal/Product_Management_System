@@ -16,7 +16,6 @@ export const createSubCategory = expressAsyncHandler(async (req, res) => {
     throw new Error("Name and category are required");
   }
 
-  // Prevent duplicate under same category
   const existing = await SubCategoryModel.findOne({ name, category });
   if (existing) {
     res.status(400);
@@ -42,7 +41,6 @@ export const createSubCategory = expressAsyncHandler(async (req, res) => {
 export const getSubCategories = expressAsyncHandler(async (req, res) => {
   const { categoryId } = req.params;
 
-  // Validate ObjectId
   if (!mongoose.Types.ObjectId.isValid(categoryId)) {
     res.status(400);
     throw new Error("Invalid category ID");
