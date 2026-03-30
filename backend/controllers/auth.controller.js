@@ -3,7 +3,6 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import expressAsyncHandler from "express-async-handler";
 
-
 // @desc    Register User
 // @route   POST /api/auth/register
 // @access  Public
@@ -45,7 +44,6 @@ export const registerUser = expressAsyncHandler(async (req, res) => {
   });
 });
 
-
 // @desc    Login User
 // @route   POST /api/auth/login
 // @access  Public
@@ -73,11 +71,9 @@ export const loginUser = expressAsyncHandler(async (req, res) => {
   }
 
   // Generate token
-  const token = jwt.sign(
-    { userId: user._id },
-    process.env.JWT_SECRET,
-    { expiresIn: "30d" }
-  );
+  const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
+    expiresIn: "30d",
+  });
 
   // Set cookie (optional)
   res.cookie("jwt", token, {
@@ -91,5 +87,9 @@ export const loginUser = expressAsyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Login successful",
+    data: {
+      name: user.name,
+      email: user.email,
+    },
   });
 });

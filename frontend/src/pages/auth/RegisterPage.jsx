@@ -1,9 +1,36 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useRegisterMutation } from "../../redux/authApiSlice";
+import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
 
 function RegisterPage() {
-    
+  const { userInfo } = useSelector((state) => state.auth);
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [register, { isLoading }] = useRegisterMutation();
+
   const navigate = useNavigate();
+
+  const registerHandler = async (e) => {
+    e.preventDefault();
+    try {
+      await register({ name, email, password }).unwrap();
+      toast.success('Register Success')
+      navigate("/");
+    } catch (error) {
+      toast.error(error?.data?.message || error?.message)
+    }
+  };
+
+  useEffect(() => {
+    if (userInfo) {
+      navigate("/dashboard");
+    }
+  }, []);
 
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row">
@@ -24,7 +51,7 @@ function RegisterPage() {
         </p>
 
         <button
-          className="border border-white px-8 py-2 rounded-full hover:bg-white hover:text-[#0c4a6e] transition"
+          className="border border-white px-8 py-2 rounded-full hover:bg-white hover:text-[#0c4a6e] transition cursor-pointer"
           onClick={() => navigate("/")}
         >
           SIGN IN
@@ -37,37 +64,48 @@ function RegisterPage() {
           Create Account
         </h2>
 
-        {/* Name */}
-        <div className="mb-4">
-          <input
-            type="text"
-            placeholder="Name"
-            className="w-full px-4 py-3 rounded bg-gray-200 outline-none"
-          />
-        </div>
+        <form onSubmit={registerHandler}>
+          {/* Name */}
+          <div className="mb-4">
+            <input
+              type="text"
+              placeholder="Name"
+              className="w-full px-4 py-3 rounded bg-gray-200 outline-none"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
 
-        {/* Email */}
-        <div className="mb-4">
-          <input
-            type="email"
-            placeholder="Email"
-            className="w-full px-4 py-3 rounded bg-gray-200 outline-none"
-          />
-        </div>
+          {/* Email */}
+          <div className="mb-4">
+            <input
+              type="email"
+              placeholder="Email"
+              className="w-full px-4 py-3 rounded bg-gray-200 outline-none"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
 
-        {/* Password */}
-        <div className="mb-6">
-          <input
-            type="password"
-            placeholder="Password"
-            className="w-full px-4 py-3 rounded bg-gray-200 outline-none"
-          />
-        </div>
+          {/* Password */}
+          <div className="mb-6">
+            <input
+              type="password"
+              placeholder="Password"
+              className="w-full px-4 py-3 rounded bg-gray-200 outline-none"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
 
-        {/* Button */}
-        <button className="bg-orange-500 text-white py-3 rounded-full font-semibold hover:bg-orange-600 transition">
-          SIGN UP
-        </button>
+          {/* Button */}
+          <button
+            className="w-full bg-orange-500 text-white py-3 rounded-full font-semibold hover:bg-orange-600 transition cursor-pointer"
+            type="submit"
+          >
+            {isLoading ? "Creating Account..." : "SIGN UP"}
+          </button>
+        </form>
       </div>
     </div>
   );

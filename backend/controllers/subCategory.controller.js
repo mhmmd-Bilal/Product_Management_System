@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 // @route   POST /api/subcategories
 // @access  Protected
 export const createSubCategory = expressAsyncHandler(async (req, res) => {
+  console.log(req.body)
   const { name, category } = req.body;
 
   // Validation

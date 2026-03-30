@@ -5,8 +5,8 @@ import multer from "multer";
 
 cloudinary.config({
   cloud_name: "du25wfdfx",
-  api_key: "776938792858176",
-  api_secret: "aahbMbr6eA4sBxqIjOMxCGfirEI",
+  api_key: "663732962237992",
+  api_secret: "JKERA5qFzF-dW3pdeyFlGkXQguY",
 });
 
 const ProductStorageConfig = new CloudinaryStorage({

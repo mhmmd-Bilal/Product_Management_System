@@ -39,7 +39,24 @@ export const createCategory = expressAsyncHandler(async (req, res) => {
 // @route   GET /api/categories
 // @access  Public
 export const getAllCategories = expressAsyncHandler(async (req, res) => {
-  const categories = await CategoryModel.find().sort({ createdAt: -1 });
+  const categories = await CategoryModel.aggregate([
+    {
+      $lookup: {
+        from: "subcategories",
+        localField: "_id",
+        foreignField: "category",
+        as: "subCategories",
+      },
+    },
+    {
+      $addFields: {
+        subCategoryCount: { $size: "$subCategories" },
+      },
+    },
+    {
+      $sort: { createdAt: -1 },
+    },
+  ]);
 
   res.status(200).json({
     success: true,

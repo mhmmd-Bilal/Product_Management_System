@@ -6,7 +6,7 @@ export const authApiSlice = apiSlice.injectEndpoints({
     // Register
     register: builder.mutation({
       query: (data) => ({
-        url: "/auth/register",
+        url: "/api/auth/register",
         method: "POST",
         body: data,
       }),
@@ -15,7 +15,7 @@ export const authApiSlice = apiSlice.injectEndpoints({
     // Login
     login: builder.mutation({
       query: (data) => ({
-        url: "/auth/login",
+        url: "/api/auth/login",
         method: "POST",
         body: data,
       }),
@@ -24,7 +24,7 @@ export const authApiSlice = apiSlice.injectEndpoints({
     // Optional: Logout
     logout: builder.mutation({
       query: () => ({
-        url: "/auth/logout",
+        url: "/api/auth/logout",
         method: "POST",
       }),
     }),

@@ -1,8 +1,13 @@
 import ProductModel from "../models/productModel.js";
 import expressAsyncHandler from "express-async-handler";
+import mongoose from "mongoose";
 
 export const createProduct = expressAsyncHandler(async (req, res) => {
-  const { title, description, category, subCategory, variants } = req.body;
+  let { title, description, category, subCategory, variants } = req.body;
+
+  if (variants) {
+    variants = JSON.parse(variants);
+  }
 
   if (!variants || variants.length === 0) {
     return res.status(400).json({
