@@ -41,7 +41,7 @@ function AddSubCategoryModal({ onClose }) {
       />
 
       {/* Modal box */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-[420px] px-10 py-10 flex flex-col items-center gap-6 z-10">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-105 px-10 py-10 flex flex-col items-center gap-6 z-10">
         {/* Title */}
         <h2 className="text-xl font-bold text-gray-800 tracking-wide">
           Add Sub Category

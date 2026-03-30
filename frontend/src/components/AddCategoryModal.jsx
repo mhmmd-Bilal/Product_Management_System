@@ -32,7 +32,7 @@ function AddCategoryModal({ onClose }) {
       />
 
       {/* Modal box */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-[360px] px-8 py-8 flex flex-col items-center gap-6 z-10">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-90 px-8 py-8 flex flex-col items-center gap-6 z-10">
         
         {/* Title */}
         <h2 className="text-xl font-semibold text-gray-800 tracking-wide">

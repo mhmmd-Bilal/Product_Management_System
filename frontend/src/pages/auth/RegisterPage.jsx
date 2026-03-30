@@ -39,7 +39,7 @@ function RegisterPage() {
         {/* Shapes */}
         <div className="hidden md:block absolute top-10 left-10 w-24 h-24 bg-white/10 rotate-45"></div>
         <div className="hidden md:block absolute bottom-10 left-0 w-40 h-40 bg-white/10 rounded-full"></div>
-        <div className="hidden md:block absolute right-10 top-1/2 w-0 h-0 border-l-[60px] border-l-white/10 border-y-[40px] border-y-transparent"></div>
+        <div className="hidden md:block absolute right-10 top-1/2 w-0 h-0 border-l-60 border-l-white/10 border-y-40 border-y-transparent"></div>
 
         <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
           Welcome Back!
